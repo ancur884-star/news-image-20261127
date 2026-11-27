@@ -48,6 +48,7 @@
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { copyFileSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
@@ -96,4 +97,7 @@ if (iend.readUInt32BE(0) !== 0 || iend.toString("ascii", 4, 8) !== "IEND") {
 
 mkdirSync(outDir, { recursive: true });
 copyFileSync(source, join(outDir, "entry.png"));
-console.log(`entry.png copied: ${width}x${height}, ${size} bytes`);
+// Log the copied file's sha256 so the run's output proves which bytes
+// the gate received: the two runs must agree on it as well as on the file.
+const copiedHash = createHash("sha256").update(readFileSync(join(outDir, "entry.png"))).digest("hex");
+console.log(`entry.png copied: ${width}x${height}, ${size} bytes, sha256 ${copiedHash}`);
